@@ -156,6 +156,10 @@ function root(node, cls = 'a-fade') {
 async function splash() {
   app.append(el(`<div class="page splash" role="img" aria-label="ROTA"><div class="logo">${icon('logo_base')}${icon('logo_arrow')}</div></div>`));
   await Promise.all([wait(1800), document.fonts.ready]);
+  // iPhone saat çubuğunun rengini açılış ekranından hatırlamasın: rengi yeniden bildir.
+  const bar = document.querySelector('meta[name=theme-color]');
+  setTimeout(() => { bar.content = '#FEFEFE'; }, 500);
+  setTimeout(() => { bar.content = '#FFFFFF'; }, 700);
   S.onboarded ? shell() : welcome();
 }
 
@@ -529,13 +533,13 @@ const A = {
     $$('.shell').forEach((n) => n.remove());
     shell('profile');
   },
-  about: () => sheet('ROTA hakkında', () => `<p class="f16 g3" style="line-height:1.35">${L('ROTA, Eskişehir’i ilgi alanlarına, bütçene ve zamanına göre keşfetmen için rotalar önerir. Kendi yolunu çizer, hikayeni başkalarıyla paylaşırsın.')}</p><p class="f12 g5" style="margin-top:16px">${L('Sürüm')} 1.1.0</p>`),
+  about: () => sheet('ROTA hakkında', () => `<p class="f16 g3" style="line-height:1.35">${L('ROTA, Eskişehir’i ilgi alanlarına, bütçene ve zamanına göre keşfetmen için rotalar önerir. Kendi yolunu çizer, hikayeni başkalarıyla paylaşırsın.')}</p><p class="f12 g5" style="margin-top:16px">${L('Sürüm')} 1.2.0</p>`),
   settings: () => sheet('Ayarlar', () => `<div class="group">${line('bell', 'Bildirimler', 'swap').replace('data-a', 'data-v="notifications" data-a')}${line('globe_gray', 'Dil', 'swap', 'Türkçe').replace('data-a', 'data-v="language" data-a')}${line('info', 'ROTA hakkında', 'swap').replace('data-a', 'data-v="about" data-a')}</div>`),
   swap: async (b) => { await back(); A[b.dataset.v](); },
   rename: () => sheet('Profili düzenle', () => `<form data-form="name"><label class="field f14">${L('Adın')}<input name="t" maxlength="20" required autocomplete="off" value="${esc(S.name)}" style="font-size:18px;margin-bottom:16px"></label><button class="big mid">${L('Kaydet')}</button></form>`),
   logout: () => sheet('Çıkış yapılsın mı?', () => `<p class="f16 g4" style="margin-bottom:22px">${L('Başlangıç ekranına dönersin. Kayıtların bu telefonda kalır.')}</p>${big(L('Çıkış yap'), 'bye', false)}<div class="center"><button class="f16 demi g5" data-a="back" style="padding:16px">${L('Vazgeç')}</button></div>`),
   bye: async () => { S.onboarded = false; save(); await home(); welcome(); },
-  offline: async () => toast(await window.caches?.has('rota-4') && navigator.serviceWorker?.controller ? 'Kayıtlı rotaların internetsiz de açılır' : 'İnternetsiz kullanım bu bağlantıda kapalı'),
+  offline: async () => toast(await window.caches?.has('rota-5') && navigator.serviceWorker?.controller ? 'Kayıtlı rotaların internetsiz de açılır' : 'İnternetsiz kullanım bu bağlantıda kapalı'),
   addstop: () => sheet('Durak ekle', () => PLACES.filter((p) => !draft.stops.includes(p.id)).map(loc).map((p) => `<button class="item" data-a="addthis" data-id="${p.id}">${img(p.img, 1)}<span class="grow"><span class="medium">${esc(p.name)}</span><div class="f12 g5">${esc(L(p.category))} · ${p.minutes} ${L('dakika')}</div></span><span class="or">${icon('add', 24, 24)}</span></button>`).join('')),
   addthis: async (b) => { b.disabled = true; await back(); draft.stops.push(b.dataset.id); drawStops(); },
   rmstop: (b) => { draft.stops = draft.stops.filter((x) => x !== b.dataset.id); drawStops(); },

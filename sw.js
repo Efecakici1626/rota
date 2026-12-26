@@ -1,14 +1,14 @@
 // İlk açılışta her şeyi saklar; sonra internetsiz de açılır.
-// Yeni sürüm yayınlayınca CACHE adındaki sayıyı artır.
-const CACHE = 'rota-4';
+// Yeni sürüm yayınlayınca CACHE adındaki sayıyı ve ?v= sayılarını (index.html'dekilerle birlikte) artır.
+const CACHE = 'rota-5';
 const FILES = [
   './',
-  'style.css',
-  'icons.js',
-  'data.js',
-  'lang.js',
-  'map.js',
-  'app.js',
+  'style.css?v=5',
+  'icons.js?v=5',
+  'data.js?v=5',
+  'lang.js?v=5',
+  'map.js?v=5',
+  'app.js?v=5',
   'manifest.webmanifest',
   'fonts/Book.woff',
   'fonts/Demi.woff',
@@ -53,5 +53,14 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+  // Sayfa: önce internetten en yeni sürüm; internet yoksa ya da yavaşsa saklanan.
+  if (e.request.mode === 'navigate') return e.respondWith(page(e.request));
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
 });
+
+async function page(request) {
+  const saved = await caches.match('./');
+  const fresh = fetch(request.url, { cache: 'no-cache' }).then((r) => (r.ok ? r : saved || r));
+  if (!saved) return fresh;
+  return Promise.race([fresh.catch(() => saved), new Promise((r) => setTimeout(r, 3000, saved))]);
+}
