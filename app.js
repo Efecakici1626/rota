@@ -535,7 +535,7 @@ const A = {
   rename: () => sheet('Profili düzenle', () => `<form data-form="name"><label class="field f14">${L('Adın')}<input name="t" maxlength="20" required autocomplete="off" value="${esc(S.name)}" style="font-size:18px;margin-bottom:16px"></label><button class="big mid">${L('Kaydet')}</button></form>`),
   logout: () => sheet('Çıkış yapılsın mı?', () => `<p class="f16 g4" style="margin-bottom:22px">${L('Başlangıç ekranına dönersin. Kayıtların bu telefonda kalır.')}</p>${big(L('Çıkış yap'), 'bye', false)}<div class="center"><button class="f16 demi g5" data-a="back" style="padding:16px">${L('Vazgeç')}</button></div>`),
   bye: async () => { S.onboarded = false; save(); await home(); welcome(); },
-  offline: async () => toast(await window.caches?.has('rota-3') && navigator.serviceWorker?.controller ? 'Kayıtlı rotaların internetsiz de açılır' : 'İnternetsiz kullanım bu bağlantıda kapalı'),
+  offline: async () => toast(await window.caches?.has('rota-4') && navigator.serviceWorker?.controller ? 'Kayıtlı rotaların internetsiz de açılır' : 'İnternetsiz kullanım bu bağlantıda kapalı'),
   addstop: () => sheet('Durak ekle', () => PLACES.filter((p) => !draft.stops.includes(p.id)).map(loc).map((p) => `<button class="item" data-a="addthis" data-id="${p.id}">${img(p.img, 1)}<span class="grow"><span class="medium">${esc(p.name)}</span><div class="f12 g5">${esc(L(p.category))} · ${p.minutes} ${L('dakika')}</div></span><span class="or">${icon('add', 24, 24)}</span></button>`).join('')),
   addthis: async (b) => { b.disabled = true; await back(); draft.stops.push(b.dataset.id); drawStops(); },
   rmstop: (b) => { draft.stops = draft.stops.filter((x) => x !== b.dataset.id); drawStops(); },

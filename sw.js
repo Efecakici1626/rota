@@ -1,6 +1,6 @@
 // İlk açılışta her şeyi saklar; sonra internetsiz de açılır.
 // Yeni sürüm yayınlayınca CACHE adındaki sayıyı artır.
-const CACHE = 'rota-3';
+const CACHE = 'rota-4';
 const FILES = [
   './',
   'style.css',

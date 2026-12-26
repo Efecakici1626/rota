@@ -73,7 +73,8 @@ h1, h2, h3 { font-weight: inherit; font-size: inherit; }
 .wipe { animation: wipe 1.1s cubic-bezier(.65, 0, .35, 1) both; }
 
 /* Açılış */
-.splash { background: var(--splash); }
+/* En üst beyaz: iPhone saat çubuğunun rengini sayfanın üst kenarından alabiliyor */
+.splash { background: linear-gradient(#fff 12px, var(--splash) 12px); }
 .logo { position: absolute; left: 50%; top: 42.3%; width: 166px; height: 155px; margin: -77px 0 0 -83px; animation: logo .75s var(--out) both; }
 .logo .i { position: absolute; inset: 0; }
 .logo .i + .i { animation: slot .6s .5s cubic-bezier(.34, 1.56, .64, 1) both; }
