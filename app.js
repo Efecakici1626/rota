@@ -349,7 +349,8 @@ function openRoute(id, hero) {
 
 function openStop(id, i) {
   const r = route(id), p = place(r.stops[i]);
-  const pics = [...new Set([p.img, ...r.stops.map((s) => place(s).img), r.photo, r.cover])].slice(0, 3);
+  // Önce durağın kendi fotoğrafı, sonra bulunduğu semtten kareler.
+  const pics = [...new Set([p.img, ...(p.district === 'Tepebaşı' ? ['canal', 'river', 'park'] : ['odunpazari', 'street', 'houses'])])].slice(0, 3);
   const n = push(el(`<div class="page">${topBar(`${two(i + 1)}/${two(r.stops.length)} ${L('DURAK')}`, 'places', p.id)}
     <div class="scroll" style="padding:10px var(--pad) 12px"><div class="hs gal">${pics.map((x) => img(x)).join('')}</div><div class="dots">${pics.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>
     <div class="row e" style="margin-top:8px"><span class="f22 or grow">${esc(r.theme)}</span><button class="ib" data-a="onmap" data-id="${r.id}" data-v="${i}" aria-label="${L('Haritada göster')}">${icon('arrow_ne', 13, 13)}</button></div>
@@ -574,13 +575,13 @@ const A = {
     $$('.shell').forEach((n) => n.remove());
     shell('profile');
   },
-  about: () => sheet('ROTA hakkında', () => `<p class="f16 g3" style="line-height:1.35">${L('ROTA, Eskişehir’i ilgi alanlarına, bütçene ve zamanına göre keşfetmen için rotalar önerir. Kendi yolunu çizer, hikayeni başkalarıyla paylaşırsın.')}</p><p class="f12 g5" style="margin-top:16px">${L('Sürüm')} 1.3.0</p>`),
+  about: () => sheet('ROTA hakkında', () => `<p class="f16 g3" style="line-height:1.35">${L('ROTA, Eskişehir’i ilgi alanlarına, bütçene ve zamanına göre keşfetmen için rotalar önerir. Kendi yolunu çizer, hikayeni başkalarıyla paylaşırsın.')}</p><p class="f12 g5" style="margin-top:16px">${L('Sürüm')} 1.4.0</p>`),
   settings: () => sheet('Ayarlar', () => `<div class="group">${line('bell', 'Bildirimler', 'swap').replace('data-a', 'data-v="notifications" data-a')}${line('moon', 'Görünüm', 'swap').replace('data-a', 'data-v="look" data-a')}${line('globe_gray', 'Dil', 'swap', 'Türkçe').replace('data-a', 'data-v="language" data-a')}${line('info', 'ROTA hakkında', 'swap').replace('data-a', 'data-v="about" data-a')}</div>`),
   swap: async (b) => { await back(); A[b.dataset.v](); },
   rename: () => sheet('Profili düzenle', () => `<form data-form="name"><label class="field f14">${L('Adın')}<input name="t" maxlength="20" required autocomplete="off" value="${esc(S.name)}" style="font-size:18px;margin-bottom:16px"></label><button class="big mid">${L('Kaydet')}</button></form>`),
   logout: () => sheet('Çıkış yapılsın mı?', () => `<p class="f16 g4" style="margin-bottom:22px">${L('Başlangıç ekranına dönersin. Kayıtların bu telefonda kalır.')}</p>${big(L('Çıkış yap'), 'bye', false)}<div class="center"><button class="f16 demi g5" data-a="back" style="padding:16px">${L('Vazgeç')}</button></div>`),
   bye: async () => { S.onboarded = false; save(); await home(); welcome(); },
-  offline: async () => toast(await window.caches?.has('rota-6') && navigator.serviceWorker?.controller ? 'Kayıtlı rotaların internetsiz de açılır' : 'İnternetsiz kullanım bu bağlantıda kapalı'),
+  offline: async () => toast(await window.caches?.has('rota-7') && navigator.serviceWorker?.controller ? 'Kayıtlı rotaların internetsiz de açılır' : 'İnternetsiz kullanım bu bağlantıda kapalı'),
   addstop: () => sheet('Durak ekle', () => PLACES.filter((p) => !draft.stops.includes(p.id)).map(loc).map((p) => `<button class="item" data-a="addthis" data-id="${p.id}">${img(p.img, 1)}<span class="grow"><span class="medium">${esc(p.name)}</span><div class="f12 g5">${esc(L(p.category))} · ${p.minutes} ${L('dakika')}</div></span><span class="or">${icon('add', 24, 24)}</span></button>`).join('')),
   addthis: async (b) => { b.disabled = true; await back(); draft.stops.push(b.dataset.id); drawStops(); },
   rmstop: (b) => { draft.stops = draft.stops.filter((x) => x !== b.dataset.id); drawStops(); },

@@ -1,14 +1,14 @@
 // İlk açılışta her şeyi saklar; sonra internetsiz de açılır.
 // Yeni sürüm yayınlayınca CACHE adındaki sayıyı ve ?v= sayılarını (index.html'dekilerle birlikte) artır.
-const CACHE = 'rota-6';
+const CACHE = 'rota-7';
 const FILES = [
   './',
-  'style.css?v=6',
-  'icons.js?v=6',
-  'data.js?v=6',
-  'lang.js?v=6',
-  'map.js?v=6',
-  'app.js?v=6',
+  'style.css?v=7',
+  'icons.js?v=7',
+  'data.js?v=7',
+  'lang.js?v=7',
+  'map.js?v=7',
+  'app.js?v=7',
   'manifest.webmanifest',
   'fonts/Book.woff',
   'fonts/Demi.woff',
@@ -39,6 +39,24 @@ const FILES = [
   'img/street.jpg',
   'img/tree-s.jpg',
   'img/tree.jpg',
+  'img/kursunlu-s.jpg',
+  'img/kursunlu.jpg',
+  'img/kopru-s.jpg',
+  'img/kopru.jpg',
+  'img/sazova-s.jpg',
+  'img/sazova.jpg',
+  'img/selale-s.jpg',
+  'img/selale.jpg',
+  'img/odaart-s.jpg',
+  'img/odaart.jpg',
+  'img/kentpark-s.jpg',
+  'img/kentpark.jpg',
+  'img/opus-s.jpg',
+  'img/opus.jpg',
+  'img/evler-s.jpg',
+  'img/evler.jpg',
+  'img/eldem-s.jpg',
+  'img/eldem.jpg',
 ];
 
 self.addEventListener('install', (e) => {
