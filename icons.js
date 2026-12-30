@@ -56,5 +56,6 @@ const ICONS = {
 "check": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.500l4.500 4.500L19 7.500\"/></svg>",
 "close": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
 "add": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v8M8 12h8\"/></svg>",
-"save": "<svg aria-hidden=\"true\" viewBox=\"0 0 16 20\"><path d=\"M1.500 3a1.500 1.500 0 011.500-1.500h10a1.500 1.500 0 011.500 1.500v15.200l-6.500-5-6.500 5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.500\" stroke-linejoin=\"round\"/></svg>"
+"save": "<svg aria-hidden=\"true\" viewBox=\"0 0 16 20\"><path d=\"M1.500 3a1.500 1.500 0 011.500-1.500h10a1.500 1.500 0 011.500 1.500v15.200l-6.500-5-6.500 5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.500\" stroke-linejoin=\"round\"/></svg>",
+  moon: '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1Z" fill="none" stroke="#808080" stroke-width="1.5" stroke-linejoin="round"/></svg>',
 };

@@ -15,15 +15,24 @@
 <link rel="icon" href="icons/192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/ExtraBoldOblique.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<script>
+try { // Koyu görünüm seçiliyse ilk karede de koyu açılsın
+  const look = JSON.parse(localStorage.getItem('rota_html_v1') || '{}').look;
+  if (look === 'dark' || (look === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.dataset.theme = 'dark';
+    document.querySelector('meta[name=theme-color]').content = '#11131F';
+  }
+} catch {}
+</script>
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="app"></div>
 <noscript>ROTA'nın çalışması için JavaScript açık olmalı.</noscript>
-<script src="icons.js?v=5"></script>
-<script src="data.js?v=5"></script>
-<script src="lang.js?v=5"></script>
-<script src="map.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="icons.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="lang.js?v=6"></script>
+<script src="map.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

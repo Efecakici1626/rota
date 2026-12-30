@@ -72,7 +72,7 @@ class RouteMap {
     path.forEach((p, i) => i && at.push(at[i - 1] + dist(p, path[i - 1])));
     const total = at.at(-1) || 1;
     let from = 0;
-    this.box.innerHTML = `<img src="img/${scene.img}.svg" alt="" style="left:${(a.x - x) / w * 100}%;top:${(a.y - y) / h * 100}%;width:${a.w / w * 100}%;height:${a.h / h * 100}%">
+    this.box.innerHTML = `<img src="${mapImg(scene.img)}" data-map="${scene.img}" alt="" style="left:${(a.x - x) / w * 100}%;top:${(a.y - y) / h * 100}%;width:${a.w / w * 100}%;height:${a.h / h * 100}%">
       ${path.length > 1 ? `<svg viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none"><path pathLength="1" d="M${path.map((p) => p.join(' ')).join('L')}"/></svg>` : ''}
       ${pins.map((p, i) => {
         const k = Math.max(0, path.indexOf(p, from));

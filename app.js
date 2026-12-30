@@ -16,7 +16,7 @@ const label = (p) => p.label || p.name;
 /* ---------- Durum: seçimler telefonda saklanır ---------- */
 const KEY = 'rota_html_v1';
 const S = {
-  onboarded: false, lang: 'tr', notifications: true, name: 'Efe', interests: ['Sanat', 'Kültür&Tarih'], budget: 2, duration: 1,
+  onboarded: false, lang: 'tr', look: 'light', notifications: true, name: 'Efe', interests: ['Sanat', 'Kültür&Tarih'], budget: 2, duration: 1,
   routes: ['sanat', 'yavasla'], places: ['omm', 'eldem', 'porsuk', 'sazova', 'kentpark', 'evler'],
   history: ['sanat', 'yavasla', 'pazar'], liked: [], comments: {}, mine: [],
 };
@@ -46,6 +46,18 @@ function feed(mode) {
   const newest = (a, b) => b.date.localeCompare(a.date);
   return list.sort([(a, b) => shared(route(b.route)) - shared(route(a.route)) || newest(a, b), (a, b) => b.likes - a.likes, newest][mode]);
 }
+
+/* ---------- Açık / koyu görünüm ---------- */
+const LOOKS = [['light', 'Açık'], ['dark', 'Koyu'], ['auto', 'Telefona göre']];
+const phoneDark = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => S.look === 'dark' || (S.look === 'auto' && phoneDark.matches);
+const mapImg = (name) => `img/${name}${isDark() ? '-dark' : ''}.svg`;
+function applyLook() {
+  document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = isDark() ? '#11131F' : '#FFFFFF';
+  $$('.rmap > div > img').forEach((m) => { m.src = mapImg(m.dataset.map); });
+}
+phoneDark.addEventListener('change', applyLook);
 
 /* ---------- Gezinme: her sayfa ve panel tarayıcı geçmişinde bir adımdır ---------- */
 const layers = [];
@@ -153,13 +165,40 @@ function root(node, cls = 'a-fade') {
   setTimeout(() => node.classList.remove(cls), 520);
 }
 
+/** Logodaki ok, R harfinin içinden çıkıp kıvrılarak yerine gelir. */
+function logoArrow(box) {
+  const art = ICONS.logo_arrow.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  const done = () => box.insertAdjacentHTML('beforeend', icon('logo_arrow'));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  // Harflerin arkasında durur: ucu, R'nin çizgisinin altından görünmeye başlar.
+  box.insertAdjacentHTML('afterbegin', `<svg viewBox="118 292 166 155" aria-hidden="true"><defs>
+    <mask id="tail" maskUnits="userSpaceOnUse" x="118" y="292" width="166" height="155"><path d="M165 319C157 321.5 146 327 132 338.1C127.5 342.8 125.6 347.5 126.2 351.5C127.2 359 134.5 364.7 145.3 364.7" fill="none" stroke="#fff" stroke-width="11.5"/></mask>
+    <clipPath id="head"><path d="M145.1 350h20v30h-20z"/></clipPath><clipPath id="body"><path d="M118 292h27.4v155H118zM145 292h30v50h-30z"/></clipPath></defs>
+    <g mask="url(#tail)"><g clip-path="url(#body)">${art}</g></g><g class="tip"><g transform="translate(-145.3 -364.7)"><g clip-path="url(#head)">${art}</g></g></g></svg>`);
+  const svg = box.firstElementChild, line = $('mask path', svg), tip = $('.tip', svg), len = line.getTotalLength();
+  line.style.strokeDasharray = `${len} ${len + 9}`;
+  let t0;
+  const frame = (now) => {
+    t0 ??= now + 450;
+    const t = clamp((now - t0) / 950, 0, 1), k = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, at = len * k;
+    const p = line.getPointAtLength(at), a = line.getPointAtLength(Math.max(0, at - 1.5)), b = line.getPointAtLength(Math.min(len, at + 1.5));
+    line.style.strokeDashoffset = len - at;
+    tip.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI * (1 - k ** 8)}) scale(${.35 + .65 * Math.min(1, k * 1.15)})`);
+    tip.style.visibility = t > 0 ? '' : 'hidden';
+    if (t < 1) return requestAnimationFrame(frame);
+    done();
+    svg.remove();
+  };
+  requestAnimationFrame(frame);
+}
+
 async function splash() {
-  app.append(el(`<div class="page splash" role="img" aria-label="ROTA"><div class="logo">${icon('logo_base')}${icon('logo_arrow')}</div></div>`));
-  await Promise.all([wait(1800), document.fonts.ready]);
+  app.append(el(`<div class="page splash" role="img" aria-label="ROTA"><div class="logo">${icon('logo_base')}</div></div>`));
+  logoArrow($('.logo'));
+  await Promise.all([wait(2000), document.fonts.ready]);
   // iPhone saat çubuğunun rengini açılış ekranından hatırlamasın: rengi yeniden bildir.
-  const bar = document.querySelector('meta[name=theme-color]');
-  setTimeout(() => { bar.content = '#FEFEFE'; }, 500);
-  setTimeout(() => { bar.content = '#FFFFFF'; }, 700);
+  setTimeout(() => { $('meta[name=theme-color]', document).content = isDark() ? '#12141F' : '#FEFEFE'; }, 500);
+  setTimeout(applyLook, 700);
   S.onboarded ? shell() : welcome();
 }
 
@@ -248,7 +287,7 @@ function mapView(box) {
   box.innerHTML = `<div class="maphead"><label class="search">${icon('search', 20, 20)}<input type="search" enterkeyhint="search" autocomplete="off" placeholder="${L('Eskişehir’de bir yer ara')}" aria-label="${L('Eskişehir’de bir yer ara')}"><button class="ib" data-a="clear" aria-label="${L('Aramayı temizle')}" hidden>${icon('close', 18, 18)}</button></label>
     <div class="hs filters">${['Tümü', 'Sanat', 'Kültür', 'Doğa', 'Eğlence'].map((f) => `<button class="chip" data-a="filter" data-v="${f}">${L(f)}</button>`).join('')}</div></div>
     <div class="grow" id="map"><button class="locate" data-a="center" aria-label="${L('Haritayı ortala')}" style="z-index:1">${icon('navigate', 23, 23)}</button></div>
-    <div class="nums"></div><div class="hs cards"></div><div style="flex:none;height:calc(84px + var(--bottom) * .6);background:#fff"></div>`;
+    <div class="nums"></div><div class="hs cards"></div><div style="flex:none;height:calc(84px + var(--bottom) * .6);background:var(--bg)"></div>`;
   map = new RouteMap($('#map'), { onPin: (i) => pickStop(i) });
   $('#map').prepend(map.box);
   $('.search input').addEventListener('input', results);
@@ -346,7 +385,7 @@ function profile() {
     <div class="row" style="gap:18px;margin:24px 0 22px"><span class="ava f24" style="width:84px;height:84px">${esc([...S.name][0].toLocaleUpperCase('tr'))}</span><div class="grow"><h2 class="f24 medium cut">${L('Merhaba')}, ${esc(S.name)}!</h2><div class="f16">${L('Şehrin meraklı bir kaşifi')}</div><button class="f12 or" data-a="rename" style="padding:4px 20px 8px 0">${L('Profili düzenle')}</button></div></div>
     <div class="diary"><div class="row" style="align-items:flex-start"><h2 class="f16 demi grow" style="padding-top:4px">${L('Keşif günlüğün')}</h2><span class="wipe">${icon('squiggle', 65, 33)}</span></div><div class="row">${stat(S.history.length, S.lang === 'en' ? 'Routes' : 'Rota', 'history')}${stat(visited, 'Mekan', 'history')}${stat(S.routes.length + S.places.length, 'Kayıtlı', 'saved')}</div></div>
     <h2 class="f16" style="margin:14px 6px 6px">${L('Keşif Tercihlerim')}</h2><div class="group">${line('wallet', 'Bütçe', 'setbudget', BUDGETS[S.budget][0])}${line('palette', 'İlgi Alanları', 'setinterests', INTERESTS.filter((x) => S.interests.includes(x)).map(L).join(', '))}${line('clock_gray', 'Keşif Süresi', 'setduration', DURATIONS[S.duration][0])}</div>
-    <h2 class="f16" style="margin:22px 6px 6px">${L('Uygulama')}</h2><div class="group">${line('history', 'Keşif Geçmişi', 'history')}${line('bell', 'Bildirimler', 'notifications')}${line('globe_gray', 'Dil', 'language', 'Türkçe')}${line('info', 'ROTA hakkında', 'about')}</div>
+    <h2 class="f16" style="margin:22px 6px 6px">${L('Uygulama')}</h2><div class="group">${line('history', 'Keşif Geçmişi', 'history')}${line('bell', 'Bildirimler', 'notifications')}${line('moon', 'Görünüm', 'look', LOOKS.find(([id]) => id === S.look)[1])}${line('globe_gray', 'Dil', 'language', 'Türkçe')}${line('info', 'ROTA hakkında', 'about')}</div>
     <div class="center" style="margin-top:10px"><button class="f14 demi or" data-a="logout" style="padding:12px">${L('Çıkış yap')}</button><div class="f14"><span class="demi">ROTA · </span>${L('Şehri kendi yolunda keşfet')}</div></div></div></div>`;
 }
 
@@ -523,6 +562,8 @@ const A = {
   setbudget: () => sheet('Bütçe', budgets), setinterests: () => sheet('İlgi Alanları', bubbles), setduration: () => sheet('Keşif Süresi', durations),
   notifications: () => sheet('Bildirimler', () => `<div class="item"><span class="grow">${L('Yeni rotalardan haberdar ol')}</span><button class="switch${S.notifications ? ' on' : ''}" role="switch" aria-checked="${S.notifications}" aria-label="${L('Yeni rotalardan haberdar ol')}" data-a="notify"></button></div>`),
   notify: (b) => { S.notifications = !S.notifications; save(); b.classList.toggle('on', S.notifications); b.setAttribute('aria-checked', S.notifications); },
+  look: () => sheet('Görünüm', () => LOOKS.map(([id, name]) => `<button class="item${S.look === id ? ' medium' : ''}" data-a="setlook" data-v="${id}" aria-pressed="${S.look === id}"><span class="grow">${L(name)}</span>${S.look === id ? `<span class="or">${icon('check', 24, 24)}</span>` : ''}</button>`).join('')),
+  setlook: (b) => { S.look = b.dataset.v; save(); applyLook(); redraw(); },
   language: () => sheet('Dil', () => [['tr', 'Türkçe'], ['en', 'English']].map(([id, name]) => `<button class="item${S.lang === id ? ' medium' : ''}" data-a="setlang" data-v="${id}" lang="${id}" aria-pressed="${S.lang === id}"><span class="grow">${name}</span>${S.lang === id ? `<span class="or">${icon('check', 24, 24)}</span>` : ''}</button>`).join('')),
   setlang: async (b) => {
     const id = b.dataset.v;
@@ -533,13 +574,13 @@ const A = {
     $$('.shell').forEach((n) => n.remove());
     shell('profile');
   },
-  about: () => sheet('ROTA hakkında', () => `<p class="f16 g3" style="line-height:1.35">${L('ROTA, Eskişehir’i ilgi alanlarına, bütçene ve zamanına göre keşfetmen için rotalar önerir. Kendi yolunu çizer, hikayeni başkalarıyla paylaşırsın.')}</p><p class="f12 g5" style="margin-top:16px">${L('Sürüm')} 1.2.0</p>`),
-  settings: () => sheet('Ayarlar', () => `<div class="group">${line('bell', 'Bildirimler', 'swap').replace('data-a', 'data-v="notifications" data-a')}${line('globe_gray', 'Dil', 'swap', 'Türkçe').replace('data-a', 'data-v="language" data-a')}${line('info', 'ROTA hakkında', 'swap').replace('data-a', 'data-v="about" data-a')}</div>`),
+  about: () => sheet('ROTA hakkında', () => `<p class="f16 g3" style="line-height:1.35">${L('ROTA, Eskişehir’i ilgi alanlarına, bütçene ve zamanına göre keşfetmen için rotalar önerir. Kendi yolunu çizer, hikayeni başkalarıyla paylaşırsın.')}</p><p class="f12 g5" style="margin-top:16px">${L('Sürüm')} 1.3.0</p>`),
+  settings: () => sheet('Ayarlar', () => `<div class="group">${line('bell', 'Bildirimler', 'swap').replace('data-a', 'data-v="notifications" data-a')}${line('moon', 'Görünüm', 'swap').replace('data-a', 'data-v="look" data-a')}${line('globe_gray', 'Dil', 'swap', 'Türkçe').replace('data-a', 'data-v="language" data-a')}${line('info', 'ROTA hakkında', 'swap').replace('data-a', 'data-v="about" data-a')}</div>`),
   swap: async (b) => { await back(); A[b.dataset.v](); },
   rename: () => sheet('Profili düzenle', () => `<form data-form="name"><label class="field f14">${L('Adın')}<input name="t" maxlength="20" required autocomplete="off" value="${esc(S.name)}" style="font-size:18px;margin-bottom:16px"></label><button class="big mid">${L('Kaydet')}</button></form>`),
   logout: () => sheet('Çıkış yapılsın mı?', () => `<p class="f16 g4" style="margin-bottom:22px">${L('Başlangıç ekranına dönersin. Kayıtların bu telefonda kalır.')}</p>${big(L('Çıkış yap'), 'bye', false)}<div class="center"><button class="f16 demi g5" data-a="back" style="padding:16px">${L('Vazgeç')}</button></div>`),
   bye: async () => { S.onboarded = false; save(); await home(); welcome(); },
-  offline: async () => toast(await window.caches?.has('rota-5') && navigator.serviceWorker?.controller ? 'Kayıtlı rotaların internetsiz de açılır' : 'İnternetsiz kullanım bu bağlantıda kapalı'),
+  offline: async () => toast(await window.caches?.has('rota-6') && navigator.serviceWorker?.controller ? 'Kayıtlı rotaların internetsiz de açılır' : 'İnternetsiz kullanım bu bağlantıda kapalı'),
   addstop: () => sheet('Durak ekle', () => PLACES.filter((p) => !draft.stops.includes(p.id)).map(loc).map((p) => `<button class="item" data-a="addthis" data-id="${p.id}">${img(p.img, 1)}<span class="grow"><span class="medium">${esc(p.name)}</span><div class="f12 g5">${esc(L(p.category))} · ${p.minutes} ${L('dakika')}</div></span><span class="or">${icon('add', 24, 24)}</span></button>`).join('')),
   addthis: async (b) => { b.disabled = true; await back(); draft.stops.push(b.dataset.id); drawStops(); },
   rmstop: (b) => { draft.stops = draft.stops.filter((x) => x !== b.dataset.id); drawStops(); },
@@ -572,4 +613,5 @@ app.addEventListener('scroll', () => { app.scrollTop = 0; app.scrollLeft = 0; })
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
 document.documentElement.lang = S.lang;
+applyLook();
 splash();

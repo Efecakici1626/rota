@@ -1,14 +1,14 @@
 // İlk açılışta her şeyi saklar; sonra internetsiz de açılır.
 // Yeni sürüm yayınlayınca CACHE adındaki sayıyı ve ?v= sayılarını (index.html'dekilerle birlikte) artır.
-const CACHE = 'rota-5';
+const CACHE = 'rota-6';
 const FILES = [
   './',
-  'style.css?v=5',
-  'icons.js?v=5',
-  'data.js?v=5',
-  'lang.js?v=5',
-  'map.js?v=5',
-  'app.js?v=5',
+  'style.css?v=6',
+  'icons.js?v=6',
+  'data.js?v=6',
+  'lang.js?v=6',
+  'map.js?v=6',
+  'app.js?v=6',
   'manifest.webmanifest',
   'fonts/Book.woff',
   'fonts/Demi.woff',
@@ -24,7 +24,9 @@ const FILES = [
   'img/houses-s.jpg',
   'img/houses.jpg',
   'img/map_world.svg',
+  'img/map_world-dark.svg',
   'img/map_create.svg',
+  'img/map_create-dark.svg',
   'img/odunpazari-s.jpg',
   'img/odunpazari.jpg',
   'img/omm-s.jpg',
